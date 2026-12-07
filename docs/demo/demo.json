@@ -1,0 +1,25 @@
+{
+  "title": "k8s-zero-trust-platform: offline checks (no cluster)",
+  "out": "docs/demo/demo.svg",
+  "width_cols": 116,
+  "shell": "bash",
+  "steps": [
+    {
+      "cmd": "bash scripts/test.sh",
+      "max_lines": 12,
+      "keep": "both",
+      "expect_exit": 0
+    },
+    {
+      "cmd": "python detector/audit_detector.py detector/fixtures/kind-attack-window.jsonl --markdown .work/replay.md --fail-on high",
+      "max_lines": 4,
+      "expect_exit": 2
+    },
+    {
+      "cmd": "grep '^| 2026' .work/replay.md | cut -d'|' -f3,4,5,7,9 | tail -6",
+      "max_lines": 8,
+      "expect_exit": 0
+    }
+  ],
+  "accent": "#1098ad"
+}

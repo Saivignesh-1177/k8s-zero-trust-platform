@@ -18,6 +18,18 @@ jobs:
       - name: Run unittest suite (stdlib only)
         run: python3 -m unittest discover -s detector -v
 
+  results-picture:
+    name: Attack matrix matches recorded results
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Regenerate docs/img/attack-matrix*.svg and diff
+        run: |
+          python3 tools/render_attack_matrix.py
+          git diff --exit-code -- docs/img/
+
   policy-tests:
     name: Kyverno CLI policy tests
     runs-on: ubuntu-24.04

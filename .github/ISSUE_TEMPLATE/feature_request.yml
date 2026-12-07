@@ -1,0 +1,27 @@
+name: Feature request
+description: A new policy, attack, detector rule or lab change.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+      description: The attack, gap or limit you have in mind. Link the README limitation if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The policy, attack, rule or script change, and the control layer it belongs to.
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: How it would be proven
+      description: The test case, attack or recorded result that would show it works.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

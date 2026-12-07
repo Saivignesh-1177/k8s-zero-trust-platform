@@ -1,0 +1,12 @@
+{
+  "title": "offline checks (no cluster)",
+  "out": "docs/demo/demo-narrow.svg",
+  "width_cols": 46,
+  "shell": "bash",
+  "accent": "#1098ad",
+  "steps": [
+    {"cmd": "bash scripts/test.sh 2>&1 | grep -E '^(Ran|OK|Test Summary)'", "max_lines": 6, "expect_exit": 0},
+    {"cmd": "python detector/audit_detector.py detector/fixtures/kind-attack-window.jsonl --markdown .work/replay.md", "max_lines": 8, "expect_exit": 0},
+    {"cmd": "grep '^| 2026' .work/replay.md | cut -d'|' -f3,9 | tail -6", "max_lines": 8, "expect_exit": 0}
+  ]
+}

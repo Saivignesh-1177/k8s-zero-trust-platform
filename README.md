@@ -1,10 +1,65 @@
 # k8s-zero-trust-platform
 
-[![ci](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml) [![license](https://img.shields.io/github/license/Saivignesh-1177/k8s-zero-trust-platform)](LICENSE)
+[![ci](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/k8s-zero-trust-platform)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/k8s-zero-trust-platform)](LICENSE)
 
-A local Kubernetes platform where pods get no trust by default: every request through admission, the network, the API and the supply chain must be explicitly allowed. A script runs 15 attacks against it and records which control stopped each one. Everything below the "Real output" heading was produced by those scripts on my machine, not written by hand.
+**A kind cluster where pods get no trust by default, plus a script that runs 15 real attacks against it and records which control stopped each one.**
 
-## The problem
+Admission (Pod Security + Kyverno CEL policies), cosign-signed images, default-deny networking, least-privilege RBAC and an audit-log detector, each proven by an attack instead of claimed. Last full run: 14 blocked, 1 allowed on purpose and detected.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/attack-matrix-narrow.svg">
+  <img src="docs/img/attack-matrix.svg" alt="Attack matrix: the control layer that stopped each of the 15 attacks against the kind lab">
+</picture>
+
+*Rendered by `tools/render_attack_matrix.py` (wide and phone-width versions) straight from [`results/attack-results.md`](results/attack-results.md), which `scripts/attack.sh` wrote during the lab run on 2026-12-07.*
+
+## Quickstart
+
+### Offline (about a minute, no cluster)
+
+Runs the same checks as CI: 32 detector unit tests, 42 Kyverno CLI policy tests, and a replay of real audit events captured from the lab. Needs Python 3, bash (Git Bash on Windows works) and either the Kyverno CLI or Docker.
+
+```bash
+git clone https://github.com/Saivignesh-1177/k8s-zero-trust-platform
+cd k8s-zero-trust-platform
+bash scripts/test.sh
+python detector/audit_detector.py detector/fixtures/kind-attack-window.jsonl --markdown .work/replay.md --fail-on high
+```
+
+If `kyverno` is not on PATH, `test.sh` runs the same CLI release (v1.20.0) from `ghcr.io/kyverno/kyverno-cli`, pinned by digest. The detector exits 2 because the replay contains high and critical findings; that is the expected result. On Windows use `python`, elsewhere `python3` if `python` is not Python 3.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/demo/demo-narrow.svg">
+  <img src="docs/demo/demo.svg" alt="Terminal recording of a real run of the offline checks: detector tests, Kyverno policy tests, audit log replay">
+</picture>
+
+*A real run, captured by `tools/render_demo.py` from [`docs/demo/demo.json`](docs/demo/demo.json) (and `demo-narrow.json` for small screens). Long output is cut and the cut is marked.*
+
+### Full lab (about five minutes)
+
+Needs Docker, kind, kubectl, cosign, the Kyverno CLI, Python 3 and bash. Builds the cluster, signs and deploys the app, runs the 15 attacks and the detector. My last run took 07:06:00 to 07:11:10 on an 8 GB laptop, most of it image pulls. Details in [Run it](#run-it).
+
+```bash
+bash scripts/all.sh       # up + deploy + attack + evidence
+bash scripts/down.sh      # delete cluster and registry
+```
+
+## Results
+
+| What | Number | Where it comes from |
+|---|---|---|
+| Attacks run against the cluster | 15 | `scripts/attack.sh`, `results/attack-results.md` |
+| Blocked | 14 | same |
+| Allowed on purpose and detected (exec) | 1 | `results/detector-findings.md` |
+| Pod attacks blocked by Kyverno alone with Pod Security turned off (`zt-sandbox`) | 7 of 7 | `results/attack-results.md` |
+| Positive controls (allowed paths that must still work) | 4 of 4 as expected | `results/attack-results.md` |
+| Detector findings in the attack window | 12 across 5 rules | `results/detector-findings.md` |
+| Kyverno CLI policy tests | 42 passed, 0 failed | `bash scripts/test.sh` |
+| Detector unit tests | 32 passed | `bash scripts/test.sh` |
+| Offline quickstart, fresh clone | QS_TIMING | measured on Windows 11, Git Bash, Docker Desktop |
+| Full lab run from nothing | about 5 min | run log, 07:06:00 to 07:11:10 |
+
+## Why this exists
 
 A default Kubernetes cluster admits privileged pods, lets any pod talk to any other pod and to the internet, mounts an API token into every pod, runs whatever image tag it is given, and keeps no record of who exec'd into what. One compromised container is then a short walk from the node, the database and the cluster admin role.
 
@@ -34,6 +89,8 @@ flowchart LR
   audit -->|scripts/evidence.sh| det[detector/audit_detector.py]
   det --> findings[results/detector-findings.md]
 ```
+
+The architecture in more detail, with the request path and trust boundaries: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Layers
 
@@ -124,6 +181,25 @@ Window: 2026-12-07T07:10:29Z to 2026-12-07T07:11:04Z. Audit lines read: 3103, un
 | 2026-12-07T07:10:59 | TOKEN_USED_OFF_POD | high | system:serviceaccount:zt-app:api | create | clusterrolebindings | - | denied | token bound to pod api-66794f6567-bnmjb used from 172.18.0.1 (user agent: kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396) |
 | 2026-12-07T07:10:59 | RBAC_ESCALATION | critical | system:serviceaccount:zt-app:ci-deployer | create | rolebindings | zt-app/zt-pwn-ns | denied | API server refused a privilege escalation (bind/escalate check) |
 | 2026-12-07T07:11:00 | ANONYMOUS_REQUEST | medium | system:anonymous | list | secrets | zt-app | denied | unauthenticated list /api/v1/namespaces/zt-app/secrets |
+
+## How it compares
+
+This is a reference build, not a product. The tools below are what I would run on a real cluster; the difference is scope.
+
+| Tool | What it does | How this repo differs |
+|---|---|---|
+| [kube-bench](https://github.com/aquasecurity/kube-bench) | Checks node and control-plane configuration against the CIS Kubernetes Benchmark and reports pass/fail. | kube-bench reports on settings; it does not admit or refuse workloads. Here the controls are enforced and each one is tested with an attack. kind manages kubelet and etcd settings, so I did not try to cover what kube-bench covers. |
+| [Kubescape](https://github.com/kubescape/kubescape) | Scans clusters, manifests and Helm charts against frameworks such as NSA/CISA, MITRE and CIS, with a posture score. | Kubescape tells you where a cluster stands. This repo builds one specific cluster configuration and proves its controls by trying to break them. |
+| [Falco](https://github.com/falcosecurity/falco) | Runtime detection from syscalls and Kubernetes audit events, streaming, with a large rule set and alert outputs. | My detector is five rules, stdlib Python, batch over an audit log file. It exists to show the exec and token-replay cases end to end, not to replace a runtime engine. |
+| [Kyverno policies library](https://github.com/kyverno/policies) | A large community collection of Kyverno policies across many categories. | Nine policies written for this lab, using the CEL-based `policies.kyverno.io/v1` types, each with its own good and bad test cases and a live attack. |
+| [OPA Gatekeeper](https://github.com/open-policy-agent/gatekeeper) | Admission control with Rego constraint templates. | Same job at the admission layer, different engine. I chose Kyverno CEL because the expressions carry over to native ValidatingAdmissionPolicy. |
+
+## When not to use it
+
+- **As a production baseline you apply unchanged.** It is one node on kind, signs with a local key and turns the transparency log off. Read the [Limitations](#limitations) first.
+- **On a managed control plane (EKS, AKS, GKE).** You cannot set the API server audit policy there, and the detector's rules assume this repo's policy and field layout.
+- **If you need runtime or streaming detection.** Use Falco or your SIEM; the detector here is a batch job.
+- **If you need multi-node or L7 network testing.** NetworkPolicy is tested between pods on a single node, at L3/L4 only.
 
 ## Mapping to published guidance
 
@@ -232,7 +308,7 @@ bash scripts/deploy.sh    # key pair, build, sign, SBOM, policies, app
 bash scripts/attack.sh    # 15 attacks -> results/attack-results.md
 bash scripts/evidence.sh  # audit log -> detector -> results/detector-findings.md
 bash scripts/down.sh      # delete cluster and registry
-bash scripts/test.sh      # offline: detector unit tests + kyverno test
+bash scripts/test.sh      # offline: detector unit tests + kyverno test (CLI or Docker)
 ```
 
 `scripts/all.sh` runs the first four in order. A full run from nothing took about five minutes on an 8 GB laptop (07:06:00 to 07:11:10 in my run log, most of it image pulls). The node container peaked at about 1.1 GB, with Kyverno's cleanup and reports controllers scaled to 0.
@@ -246,7 +322,18 @@ bash scripts/test.sh      # offline: detector unit tests + kyverno test
 - `kyverno test policies/tests`: one test folder per policy. Bad cases are written to fail on exactly one control each. I also ran the suite with every expected `fail` flipped to `pass`, and all 25 bad cases then failed, so the tests really evaluate the policies.
 - `python -m unittest discover -s detector`: 32 tests, including a fixture of real audit events captured from the lab during `attack.sh` (credential IDs and UIDs redacted).
 - `.github/workflows/ci.yml` runs both on every push, plus `bash -n` on the scripts. Permissions are `contents: read`, checkout is pinned to a commit SHA, and the Kyverno CLI is checked against the release's `checksums.txt` and a hash pinned in the workflow.
+- CI also reruns `tools/render_attack_matrix.py` and fails if `docs/img/attack-matrix*.svg` no longer match `results/attack-results.md`, so the pictures at the top cannot drift from the recorded run.
 - I left the kind end-to-end run as a local step. Running it in CI would mean pulling kind and the node image and holding a cluster for five minutes per push. The offline tests catch policy and detector regressions; the e2e run proves the wiring.
+
+### Regenerating the visuals
+
+```bash
+python tools/render_attack_matrix.py               # results/attack-results.md -> docs/img/attack-matrix*.svg
+python tools/render_demo.py docs/demo/demo.json        # runs the offline checks for real -> docs/demo/demo.svg
+python tools/render_demo.py docs/demo/demo-narrow.json # same, 46 columns wide for phones
+```
+
+Both are standard library only. `render_demo.py` executes every command in the spec and refuses to write the SVG if a command exits with a code other than the one the spec expects.
 
 ## Limitations
 
@@ -283,6 +370,15 @@ k8s-zero-trust-platform/
 |   |-- audit_detector.py
 |   `-- test_audit_detector.py
 |-- docs/
+|   |-- demo/
+|   |   |-- demo-narrow.json
+|   |   |-- demo-narrow.svg
+|   |   |-- demo.json
+|   |   `-- demo.svg
+|   |-- img/
+|   |   |-- attack-matrix-narrow.svg
+|   |   `-- attack-matrix.svg
+|   |-- ARCHITECTURE.md
 |   `-- WALKTHROUGH.md
 |-- platform/
 |   `-- kyverno-ephemeral-rbac.yaml
@@ -347,10 +443,20 @@ k8s-zero-trust-platform/
 |   |-- test.sh
 |   |-- up.sh
 |   `-- verify-cni.sh
+|-- tools/
+|   |-- render_attack_matrix.py
+|   `-- render_demo.py
 |-- .gitignore
+|-- CODE_OF_CONDUCT.md
+|-- CONTRIBUTING.md
 |-- LICENSE
-`-- README.md
+|-- README.md
+`-- SECURITY.md
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a policy, an attack or a detector rule, and how to run the checks. Issues labelled [good first issue](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/labels/good%20first%20issue) are small and scoped. Security problems go through [SECURITY.md](SECURITY.md), not public issues.
 
 ## License
 

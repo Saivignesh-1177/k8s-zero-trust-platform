@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1006" height="554" viewBox="0 0 1006 554" role="img" aria-label="k8s-zero-trust-platform: offline checks (no cluster)">
+<title>k8s-zero-trust-platform: offline checks (no cluster)</title>
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14px;white-space:pre}.lab{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;font-size:12px}</style>
+<rect x="0.5" y="0.5" width="1005" height="553" fill="#000" stroke="#3a3a3a"/>
+<line x1="0" y1="26.5" x2="1006" y2="26.5" stroke="#3a3a3a"/>
+<rect x="0" y="0" width="4" height="26" fill="#1098ad"/>
+<text class="lab" x="16" y="18" fill="#bdbdbd">k8s-zero-trust-platform: offline checks (no cluster)</text>
+<text class="lab" x="990" y="18" fill="#6e6e6e" text-anchor="end">recorded from a real run</text>
+<defs>
+<clipPath id="c0"><rect x="16" y="29" height="19" width="0"><animate attributeName="width" values="0;0;186.8;186.8" keyTimes="0;0.03758;0.07055;1" dur="15.97s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="c14"><rect x="16" y="295" height="19" width="0"><animate attributeName="width" values="0;0;976.4;976.4" keyTimes="0;0.18851;0.38300;1" dur="15.97s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="c15"><rect x="16" y="314" height="19" width="0"><animate attributeName="width" values="0;0;35.6;35.6" keyTimes="0;0.18851;0.38300;1" dur="15.97s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="c18"><rect x="16" y="371" height="19" width="0"><animate attributeName="width" values="0;0;556.4;556.4" keyTimes="0;0.47800;0.58348;1" dur="15.97s" repeatCount="indefinite"/></rect></clipPath>
+</defs>
+<text x="16" y="44" clip-path="url(#c0)"><tspan fill="#1098ad">$ </tspan><tspan fill="#ffffff">bash scripts/test.sh</tspan></text>
+<text x="16" y="63" fill="#d0d0d0" opacity="0">[19:31:47] detector unit tests<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.09247;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="82" fill="#8fd18f" opacity="0">test_anonymous_allowed_is_high (test_audit_detector.AnonymousRule.test_anonymous_allowed_is_high) ... ok<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.09456;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="101" fill="#8fd18f" opacity="0">test_anonymous_denied_is_medium (test_audit_detector.AnonymousRule.test_anonymous_denied_is_medium) ... ok<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.09664;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="120" fill="#8fd18f" opacity="0">test_cli_exit_zero_without_fail_on (test_audit_detector.Cli.test_cli_exit_zero_without_fail_on) ... ok<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.09873;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="139" fill="#8fd18f" opacity="0">test_cli_writes_reports_and_fail_on (test_audit_detector.Cli.test_cli_writes_reports_and_fail_on) ... ok<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.10082;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="158" fill="#8fd18f" opacity="0">test_attach_and_portforward_flagged (test_audit_detector.ExecRule.test_attach_and_portforward_flagged) ... ok<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.10291;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="177" fill="#6e6e6e" opacity="0">[... 188 more lines ...]<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.10499;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="196" fill="#d0d0d0" opacity="0">│ 1  │ verify-image-signatures │ verify-image-signatures │ v1/Pod/zt-app/out-of-scope-pod │ Pass   │ Ok     │<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.10708;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="215" fill="#d0d0d0" opacity="0">│ 2  │ verify-image-signatures │ evaluation              │ v1/Pod/zt-app/platform-pod     │ Pass   │ Ok     │<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.10917;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="234" fill="#d0d0d0" opacity="0">│────│─────────────────────────│─────────────────────────│────────────────────────────────│────────│────────│<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.11126;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="253" fill="#d0d0d0" opacity="0"><animate attributeName="opacity" values="0;1;1" keyTimes="0;0.11335;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="272" fill="#d0d0d0" opacity="0"><animate attributeName="opacity" values="0;1;1" keyTimes="0;0.11543;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="291" fill="#8fd18f" opacity="0">Test Summary: 42 tests passed and 0 tests failed<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.11752;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="310" clip-path="url(#c14)"><tspan fill="#1098ad">$ </tspan><tspan fill="#ffffff">python detector/audit_detector.py detector/fixtures/kind-attack-window.jsonl --markdown .work/replay.md --fail-on </tspan></text>
+<text x="16" y="329" clip-path="url(#c15)"><tspan fill="#1098ad"></tspan><tspan fill="#ffffff">high</tspan></text>
+<text x="16" y="348" fill="#d0d0d0" opacity="0">12 findings {"ANONYMOUS_REQUEST": 1, "EXEC_INTO_POD": 6, "RBAC_ESCALATION": 2, "SECRET_READ_UNEXPECTED": 1, "TOKEN_U<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.40492;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="367" fill="#d0d0d0" opacity="0">SED_OFF_POD": 2}<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.40701;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="386" clip-path="url(#c18)"><tspan fill="#1098ad">$ </tspan><tspan fill="#ffffff">grep '^| 2026' .work/replay.md | cut -d'|' -f3,4,5,7,9 | tail -6</tspan></text>
+<text x="16" y="405" fill="#ff6b5e" opacity="0"> SECRET_READ_UNEXPECTED | high | system:serviceaccount:zt-app:api | secrets | denied<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.60541;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="424" fill="#ff6b5e" opacity="0"> TOKEN_USED_OFF_POD | high | system:serviceaccount:zt-app:api | secrets | denied<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.60749;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="443" fill="#ff6b5e" opacity="0"> RBAC_ESCALATION | critical | system:serviceaccount:zt-app:api | clusterrolebindings | denied<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.60958;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="462" fill="#ff6b5e" opacity="0"> TOKEN_USED_OFF_POD | high | system:serviceaccount:zt-app:api | clusterrolebindings | denied<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.61167;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="481" fill="#ff6b5e" opacity="0"> RBAC_ESCALATION | critical | system:serviceaccount:zt-app:ci-deployer | rolebindings | denied<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.61376;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<text x="16" y="500" fill="#ff6b5e" opacity="0"> ANONYMOUS_REQUEST | medium | system:anonymous | secrets | denied<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.61585;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/></text>
+<g opacity="0"><animate attributeName="opacity" values="0;1;1" keyTimes="0;0.68683;1" calcMode="discrete" dur="15.97s" repeatCount="indefinite"/><text x="16" y="519" fill="#1098ad">$ </text><rect x="32.8" y="506" width="8" height="16" fill="#ffffff"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect></g>
+</svg>

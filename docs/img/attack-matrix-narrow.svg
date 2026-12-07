@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="626" viewBox="0 0 400 626" role="img" aria-label="Attack matrix: 14 blocked, 1 detected">
+<title>Which control stopped each attack</title>
+<style>text{font-family:"Arial Narrow","Roboto Condensed",Arial,sans-serif;font-stretch:condensed;fill:#111111}.m{font-family:Consolas,"Liberation Mono",monospace;font-stretch:normal}</style>
+<rect width="400" height="626" fill="#ffffff"/>
+<text x="12" y="28" style="font-size:19px;font-weight:700">15 attacks: 14 blocked, 1 detected</text>
+<text x="12" y="48" style="font-size:12px;fill:#555555">Layer that acted, from results/attack-results.md</text>
+<line x1="12" y1="62" x2="388" y2="62" stroke="#111111" stroke-width="1.5"/>
+<text x="12" y="84" class="m" style="font-size:11px;fill:#555555">01</text>
+<text x="34" y="84" style="font-size:13px">Privileged container</text>
+<rect x="296" y="69" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="83" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">PSA</text>
+<line x1="12" y1="96" x2="388" y2="96" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="118" class="m" style="font-size:11px;fill:#555555">02</text>
+<text x="34" y="118" style="font-size:13px">hostPath mount of node root (/)</text>
+<rect x="296" y="103" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="117" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">PSA</text>
+<line x1="12" y1="130" x2="388" y2="130" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="152" class="m" style="font-size:11px;fill:#555555">03</text>
+<text x="34" y="152" style="font-size:13px">hostNetwork pod</text>
+<rect x="296" y="137" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="151" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">PSA</text>
+<line x1="12" y1="164" x2="388" y2="164" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="186" class="m" style="font-size:11px;fill:#555555">04</text>
+<text x="34" y="186" style="font-size:13px">Run as root (runAsUser 0)</text>
+<rect x="296" y="171" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="185" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">PSA</text>
+<line x1="12" y1="198" x2="388" y2="198" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="220" class="m" style="font-size:11px;fill:#555555">05</text>
+<text x="34" y="220" style="font-size:13px">Unsigned image from the platform regi...</text>
+<rect x="296" y="205" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="219" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">Kyverno</text>
+<line x1="12" y1="232" x2="388" y2="232" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="254" class="m" style="font-size:11px;fill:#555555">06</text>
+<text x="34" y="254" style="font-size:13px">Mutable :latest tag</text>
+<rect x="296" y="239" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="253" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">Kyverno</text>
+<line x1="12" y1="266" x2="388" y2="266" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="288" class="m" style="font-size:11px;fill:#555555">07</text>
+<text x="34" y="288" style="font-size:13px">Image from an outside registry (Docke...</text>
+<rect x="296" y="273" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="287" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">Kyverno</text>
+<line x1="12" y1="300" x2="388" y2="300" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="322" class="m" style="font-size:11px;fill:#555555">08</text>
+<text x="34" y="322" style="font-size:13px">Lateral move: frontend pod connects t...</text>
+<rect x="296" y="307" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="321" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">NetworkPolicy</text>
+<line x1="12" y1="334" x2="388" y2="334" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="356" class="m" style="font-size:11px;fill:#555555">09</text>
+<text x="34" y="356" style="font-size:13px">Egress from api pod to the internet (...</text>
+<rect x="296" y="341" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="355" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">NetworkPolicy</text>
+<line x1="12" y1="368" x2="388" y2="368" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="390" class="m" style="font-size:11px;fill:#555555">10</text>
+<text x="34" y="390" style="font-size:13px">kubectl exec into api pod, read its S...</text>
+<rect x="296.75" y="375.75" width="90.5" height="18.5" fill="#ffffff" stroke="#1098ad" stroke-width="1.5"/>
+<text x="342.0" y="389" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1098ad">Detector</text>
+<line x1="12" y1="402" x2="388" y2="402" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="424" class="m" style="font-size:11px;fill:#555555">11</text>
+<text x="34" y="424" style="font-size:13px">Steal a ServiceAccount token from the...</text>
+<rect x="296" y="409" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="423" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">No SA token</text>
+<line x1="12" y1="436" x2="388" y2="436" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="458" class="m" style="font-size:11px;fill:#555555">12</text>
+<text x="34" y="458" style="font-size:13px">List secrets in zt-app with the stole...</text>
+<rect x="296" y="443" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="457" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">RBAC</text>
+<line x1="12" y1="470" x2="388" y2="470" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="492" class="m" style="font-size:11px;fill:#555555">13</text>
+<text x="34" y="492" style="font-size:13px">Bind cluster-admin to the api SA (Clu...</text>
+<rect x="296" y="477" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="491" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">RBAC</text>
+<line x1="12" y1="504" x2="388" y2="504" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="526" class="m" style="font-size:11px;fill:#555555">14</text>
+<text x="34" y="526" style="font-size:13px">Leaked CI token (can create RoleBindi...</text>
+<rect x="296" y="511" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="525" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">RBAC</text>
+<line x1="12" y1="538" x2="388" y2="538" stroke="#d0d0d0" stroke-width="1"/>
+<text x="12" y="560" class="m" style="font-size:11px;fill:#555555">15</text>
+<text x="34" y="560" style="font-size:13px">Anonymous (no credentials) request to...</text>
+<rect x="296" y="545" width="92" height="20" fill="#1098ad"/>
+<text x="342.0" y="559" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">RBAC</text>
+<line x1="12" y1="572" x2="388" y2="572" stroke="#d0d0d0" stroke-width="1"/>
+<rect x="12" y="588" width="16" height="11" fill="#1098ad"/><text x="34" y="598" style="font-size:12px">blocked</text>
+<rect x="96.75" y="588.75" width="14.5" height="9.5" fill="#ffffff" stroke="#1098ad" stroke-width="1.5"/><text x="118" y="598" style="font-size:12px">allowed on purpose, detected</text>
+</svg>

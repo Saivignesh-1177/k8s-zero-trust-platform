@@ -52,7 +52,7 @@ All policies use the CEL-based `policies.kyverno.io/v1` types. Kyverno 1.20 mark
 | `scripts/attack.sh` | 15 attacks and 4 positive controls; outcomes come from real API and pod responses. |
 | `scripts/evidence.sh` | Pulls the audit log, runs the detector on the attack window, snapshots cluster state and `cosign verify` results. |
 | `scripts/down.sh` | Deletes the cluster and the registry container. |
-| `scripts/test.sh` | Offline tests: detector unit tests and `kyverno test`. |
+| `scripts/test.sh` | Offline tests: detector unit tests and `kyverno test` (falls back to the pinned Kyverno CLI image in Docker when `kyverno` is not installed). |
 
 ### Detection
 
