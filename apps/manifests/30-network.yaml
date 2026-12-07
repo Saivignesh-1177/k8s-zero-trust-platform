@@ -1,0 +1,122 @@
+# Explicit allows on top of the Kyverno-generated default-deny-all policy.
+# NetworkPolicies are additive: traffic is allowed if any policy allows it.
+#
+#   (any pod) --8080--> frontend --8080--> api --5432--> db
+#   all tiers --53--> kube-dns
+#
+# Nothing in zt-app may reach the internet or the Kubernetes API server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: zt-app
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-ingress
+  namespace: zt-app
+spec:
+  podSelector:
+    matchLabels:
+      tier: frontend
+  policyTypes: ["Ingress"]
+  ingress:
+    # In a real cluster this would be the ingress controller's namespace only.
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-egress-to-api
+  namespace: zt-app
+spec:
+  podSelector:
+    matchLabels:
+      tier: frontend
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              tier: api
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-ingress-from-frontend
+  namespace: zt-app
+spec:
+  podSelector:
+    matchLabels:
+      tier: api
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              tier: frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-egress-to-db
+  namespace: zt-app
+spec:
+  podSelector:
+    matchLabels:
+      tier: api
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              tier: db
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-ingress-from-api
+  namespace: zt-app
+spec:
+  podSelector:
+    matchLabels:
+      tier: db
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              tier: api
+      ports:
+        - protocol: TCP
+          port: 5432

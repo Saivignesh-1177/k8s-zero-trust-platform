@@ -1,0 +1,98 @@
+# One ServiceAccount per workload. Only "api" mounts a token, because it is
+# the only tier that is meant to talk to the Kubernetes API (it reads one
+# ConfigMap). The token is still useful to an attacker, which is why RBAC
+# below grants exactly one verb on one named object.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: frontend
+  namespace: zt-app
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api
+  namespace: zt-app
+automountServiceAccountToken: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: db
+  namespace: zt-app
+automountServiceAccountToken: false
+---
+# Stand-in for a CI deployer identity. It may manage RoleBindings in zt-app,
+# but RBAC escalation prevention stops it from granting anything it does not
+# hold itself (for example cluster-admin).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ci-deployer
+  namespace: zt-app
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: api-config-reader
+  namespace: zt-app
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["api-config"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-config-reader
+  namespace: zt-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: api-config-reader
+subjects:
+  - kind: ServiceAccount
+    name: api
+    namespace: zt-app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ci-deployer
+  namespace: zt-app
+rules:
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["rolebindings"]
+    verbs: ["get", "list", "create", "update", "delete"]
+  # Holding this permission is what lets ci-deployer bind api-config-reader
+  # (the positive control for the escalation test).
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["api-config"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ci-deployer
+  namespace: zt-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ci-deployer
+subjects:
+  - kind: ServiceAccount
+    name: ci-deployer
+    namespace: zt-app
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  namespace: zt-app
+data:
+  DB_HOST: db.zt-app.svc.cluster.local
+  DB_PORT: "5432"

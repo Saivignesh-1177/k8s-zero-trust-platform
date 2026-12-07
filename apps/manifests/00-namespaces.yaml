@@ -1,0 +1,25 @@
+# zt-app: where the 3-tier demo runs. Pod Security Admission enforces the
+# "restricted" profile, and Kyverno enforces the same controls plus the ones
+# PSA does not cover (registry, signatures, tags, limits).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: zt-app
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+---
+# zt-sandbox: deliberately labelled "privileged" for PSA. It stands in for a
+# namespace that got a PSA exemption, and the attack script uses it to show
+# that the Kyverno layer still blocks on its own.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: zt-sandbox
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: restricted
