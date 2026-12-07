@@ -1,5 +1,7 @@
 # k8s-zero-trust-platform
 
+[![ci](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml) [![license](https://img.shields.io/github/license/Saivignesh-1177/k8s-zero-trust-platform)](LICENSE)
+
 A local Kubernetes platform where pods get no trust by default: every request through admission, the network, the API and the supply chain must be explicitly allowed. A script runs 15 attacks against it and records which control stopped each one. Everything below the "Real output" heading was produced by those scripts on my machine, not written by hand.
 
 ## The problem
