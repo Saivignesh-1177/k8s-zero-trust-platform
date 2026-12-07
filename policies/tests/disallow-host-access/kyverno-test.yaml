@@ -1,0 +1,34 @@
+{
+  "apiVersion": "cli.kyverno.io/v1alpha1",
+  "kind": "Test",
+  "metadata": {
+    "name": "disallow-host-access"
+  },
+  "policies": [
+    "../../disallow-host-access.yaml"
+  ],
+  "resources": [
+    "resources.yaml"
+  ],
+  "results": [
+    {
+      "policy": "disallow-host-access",
+      "kind": "Pod",
+      "resources": [
+        "good-pod"
+      ],
+      "result": "pass"
+    },
+    {
+      "policy": "disallow-host-access",
+      "kind": "Pod",
+      "resources": [
+        "hostnetwork-pod",
+        "hostpid-pod",
+        "hostpath-pod",
+        "hostport-pod"
+      ],
+      "result": "fail"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Offline unit test for the image verification policy.
+# The CLI cannot reach kind-registry:5000 (it only exists inside the lab), so
+# this test pins the two behaviours that do not need a registry:
+#   1. images outside the platform registry are not in scope of this policy
+#      (they are rejected by restrict-image-registries instead), so it passes;
+#   2. a platform image is in scope and verification is attempted; with no
+#      registry the result is "error", which the webhook's failurePolicy: Fail
+#      turns into a deny. Signed vs unsigned is proven end to end by attack 5.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: verify-image-signatures
+policies:
+  - ../../verify-image-signatures.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: verify-image-signatures
+    kind: Pod
+    resources: ["out-of-scope-pod"]
+    result: pass
+  - policy: verify-image-signatures
+    kind: Pod
+    resources: ["platform-pod"]
+    result: error

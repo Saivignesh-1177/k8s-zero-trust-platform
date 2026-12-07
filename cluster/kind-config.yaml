@@ -1,0 +1,49 @@
+# Single-node kind cluster with API server audit logging.
+# scripts/up.sh renders __AUDIT_POLICY_DIR__ to the absolute path of cluster/audit
+# and writes the result to .work/kind-config.yaml (gitignored).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: zt
+networking:
+  # Keep the API server on loopback only.
+  apiServerAddress: "127.0.0.1"
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    extraMounts:
+      # The audit policy lives in the repo so it is reviewed like code.
+      - hostPath: __AUDIT_POLICY_DIR__
+        containerPath: /etc/kubernetes/audit
+        readOnly: true
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            - name: audit-policy-file
+              value: /etc/kubernetes/audit/audit-policy.yaml
+            - name: audit-log-path
+              value: /var/log/kubernetes/audit/audit.log
+            - name: audit-log-format
+              value: json
+            - name: audit-log-maxsize
+              value: "50"
+            - name: audit-log-maxbackup
+              value: "2"
+          extraVolumes:
+            - name: audit-policy
+              hostPath: /etc/kubernetes/audit
+              mountPath: /etc/kubernetes/audit
+              readOnly: true
+              pathType: DirectoryOrCreate
+            - name: audit-logs
+              hostPath: /var/log/kubernetes/audit
+              mountPath: /var/log/kubernetes/audit
+              readOnly: false
+              pathType: DirectoryOrCreate
+# containerd reads per-registry host config from certs.d; scripts/up.sh writes
+# /etc/containerd/certs.d/kind-registry:5000/hosts.toml (plain HTTP, lab only).
+containerdConfigPatches:
+  - |-
+    [plugins."io.containerd.cri.v1.images".registry]
+      config_path = "/etc/containerd/certs.d"

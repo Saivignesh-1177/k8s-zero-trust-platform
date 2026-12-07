@@ -1,0 +1,36 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-resource-limits
+  annotations:
+    policies.kyverno.io/title: Require CPU and memory limits
+    policies.kyverno.io/description: >-
+      Containers without limits can starve the node and every other tenant on it. Ephemeral containers cannot declare resources, so only containers and initContainers are checked.
+spec:
+  validationActions: ["Deny"]
+  # Also generate rules for Deployments, StatefulSets, Jobs etc. so a bad
+  # Deployment is rejected at apply time, not silently when its ReplicaSet
+  # tries to create Pods.
+  autogen:
+    podControllers:
+      controllers: ["deployments", "statefulsets", "daemonsets", "jobs", "cronjobs", "replicasets"]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: ["kube-system", "kube-public", "kube-node-lease", "kyverno", "local-path-storage"]
+  variables:
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.containers.all(c,
+          c.?resources.?limits.?cpu.hasValue() && c.?resources.?limits.?memory.hasValue())
+      message: "every container must set resources.limits.cpu and resources.limits.memory"

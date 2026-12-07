@@ -1,0 +1,34 @@
+{
+  "apiVersion": "cli.kyverno.io/v1alpha1",
+  "kind": "Test",
+  "metadata": {
+    "name": "require-readonly-rootfs-drop-caps"
+  },
+  "policies": [
+    "../../require-readonly-rootfs-drop-caps.yaml"
+  ],
+  "resources": [
+    "resources.yaml"
+  ],
+  "results": [
+    {
+      "policy": "require-readonly-rootfs-drop-caps",
+      "kind": "Pod",
+      "resources": [
+        "good-pod",
+        "netbind-pod"
+      ],
+      "result": "pass"
+    },
+    {
+      "policy": "require-readonly-rootfs-drop-caps",
+      "kind": "Pod",
+      "resources": [
+        "writable-rootfs-pod",
+        "no-drop-pod",
+        "sysadmin-pod"
+      ],
+      "result": "fail"
+    }
+  ]
+}

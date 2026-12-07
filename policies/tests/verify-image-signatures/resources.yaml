@@ -1,0 +1,33 @@
+{
+  "apiVersion": "v1",
+  "kind": "Pod",
+  "metadata": {
+    "name": "out-of-scope-pod",
+    "namespace": "zt-app"
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "app",
+        "image": "ghcr.io/example/tool:1.0"
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Pod",
+  "metadata": {
+    "name": "platform-pod",
+    "namespace": "zt-app"
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "app",
+        "image": "kind-registry:5000/api:v1.0.0"
+      }
+    ]
+  }
+}

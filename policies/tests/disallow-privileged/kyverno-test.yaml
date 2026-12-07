@@ -1,0 +1,49 @@
+{
+  "apiVersion": "cli.kyverno.io/v1alpha1",
+  "kind": "Test",
+  "metadata": {
+    "name": "disallow-privileged"
+  },
+  "policies": [
+    "../../disallow-privileged.yaml"
+  ],
+  "resources": [
+    "resources.yaml"
+  ],
+  "results": [
+    {
+      "policy": "disallow-privileged",
+      "kind": "Pod",
+      "resources": [
+        "good-pod"
+      ],
+      "result": "pass"
+    },
+    {
+      "policy": "disallow-privileged",
+      "kind": "Pod",
+      "resources": [
+        "privileged-pod",
+        "no-ape-pod",
+        "privileged-init-pod"
+      ],
+      "result": "fail"
+    },
+    {
+      "policy": "disallow-privileged",
+      "kind": "Deployment",
+      "resources": [
+        "good-deploy"
+      ],
+      "result": "pass"
+    },
+    {
+      "policy": "disallow-privileged",
+      "kind": "Deployment",
+      "resources": [
+        "privileged-deploy"
+      ],
+      "result": "fail"
+    }
+  ]
+}

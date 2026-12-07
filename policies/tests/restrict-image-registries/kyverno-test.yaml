@@ -1,0 +1,34 @@
+{
+  "apiVersion": "cli.kyverno.io/v1alpha1",
+  "kind": "Test",
+  "metadata": {
+    "name": "restrict-image-registries"
+  },
+  "policies": [
+    "../../restrict-image-registries.yaml"
+  ],
+  "resources": [
+    "resources.yaml"
+  ],
+  "results": [
+    {
+      "policy": "restrict-image-registries",
+      "kind": "Pod",
+      "resources": [
+        "good-pod"
+      ],
+      "result": "pass"
+    },
+    {
+      "policy": "restrict-image-registries",
+      "kind": "Pod",
+      "resources": [
+        "dockerhub-pod",
+        "short-name-pod",
+        "lookalike-pod",
+        "init-foreign-pod"
+      ],
+      "result": "fail"
+    }
+  ]
+}

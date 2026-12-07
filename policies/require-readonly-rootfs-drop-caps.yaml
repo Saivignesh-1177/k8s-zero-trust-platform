@@ -1,0 +1,44 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-readonly-rootfs-drop-caps
+  annotations:
+    policies.kyverno.io/title: Require read-only root filesystem and dropped capabilities
+    policies.kyverno.io/description: >-
+      A read-only root filesystem stops an attacker from dropping tools into the image layer. Dropping ALL capabilities removes the kernel privileges a compromised process could use; only NET_BIND_SERVICE may be added back.
+spec:
+  validationActions: ["Deny"]
+  # Also generate rules for Deployments, StatefulSets, Jobs etc. so a bad
+  # Deployment is rejected at apply time, not silently when its ReplicaSet
+  # tries to create Pods.
+  autogen:
+    podControllers:
+      controllers: ["deployments", "statefulsets", "daemonsets", "jobs", "cronjobs", "replicasets"]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "pods/ephemeralcontainers"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: ["kube-system", "kube-public", "kube-node-lease", "kyverno", "local-path-storage"]
+  variables:
+    - name: containers
+      expression: >-
+        object.spec.containers
+        + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.containers.all(c, c.?securityContext.?readOnlyRootFilesystem.orValue(false) == true)
+      message: "every container must set securityContext.readOnlyRootFilesystem=true"
+    - expression: >-
+        variables.containers.all(c, 'ALL' in c.?securityContext.?capabilities.?drop.orValue([]))
+      message: "every container must drop ALL capabilities"
+    - expression: >-
+        variables.containers.all(c,
+          c.?securityContext.?capabilities.?add.orValue([]).all(cap, cap == 'NET_BIND_SERVICE'))
+      message: "only NET_BIND_SERVICE may be added back to capabilities"

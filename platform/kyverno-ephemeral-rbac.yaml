@@ -1,0 +1,14 @@
+# The pod-hardening policies also match the pods/ephemeralcontainers
+# subresource, so `kubectl debug` cannot attach a privileged or root container
+# to a running pod. Kyverno marks such a policy "not ready" unless its reports
+# controller may read that subresource; this aggregated ClusterRole grants it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: zt:kyverno-reports-ephemeralcontainers
+  labels:
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
+rules:
+  - apiGroups: [""]
+    resources: ["pods/ephemeralcontainers"]
+    verbs: ["get", "list", "watch"]

@@ -1,0 +1,55 @@
+# Image signature verification with a locally generated cosign key pair.
+# The public key below is a placeholder: scripts/deploy.sh substitutes the
+# contents of keys/cosign.pub and applies the rendered copy from .work/.
+# Keyless (Fulcio/Rekor) verification needs network access to Sigstore, so
+# this lab uses key-based signing with the transparency log disabled.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-image-signatures
+  annotations:
+    policies.kyverno.io/title: Verify cosign signatures on platform images
+    policies.kyverno.io/description: >-
+      Every image pulled from the platform registry must carry a cosign
+      signature made with the platform key. The tag is resolved to a digest at
+      admission and the Pod is rewritten to that digest, so the bytes that were
+      verified are the bytes that run.
+spec:
+  validationActions: ["Deny"]
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 20
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: ["kube-system", "kube-public", "kube-node-lease", "kyverno", "local-path-storage"]
+  matchImageReferences:
+    - glob: "kind-registry:5000/*"
+  credentials:
+    # registry:2 in this lab speaks plain HTTP on the kind network.
+    allowInsecureRegistry: true
+  validationConfigurations:
+    required: true
+    mutateDigest: true
+    verifyDigest: false
+  attestors:
+    - name: platformKey
+      cosign:
+        key:
+          data: |
+            __COSIGN_PUBLIC_KEY__
+        ctlog:
+          # Offline lab: no Rekor entry and no SCT exist for these signatures.
+          insecureIgnoreTlog: true
+          insecureIgnoreSCT: true
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.platformKey])).all(e, e > 0)
+      message: "image is not signed by the platform cosign key"

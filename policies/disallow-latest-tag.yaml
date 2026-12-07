@@ -1,0 +1,42 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow the latest tag and untagged images
+    policies.kyverno.io/description: >-
+      A floating tag means the bytes that run can change without a deploy. Images must carry an explicit, non-latest tag or a digest.
+spec:
+  validationActions: ["Deny"]
+  # Also generate rules for Deployments, StatefulSets, Jobs etc. so a bad
+  # Deployment is rejected at apply time, not silently when its ReplicaSet
+  # tries to create Pods.
+  autogen:
+    podControllers:
+      controllers: ["deployments", "statefulsets", "daemonsets", "jobs", "cronjobs", "replicasets"]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "pods/ephemeralcontainers"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: ["kube-system", "kube-public", "kube-node-lease", "kyverno", "local-path-storage"]
+  variables:
+    - name: containers
+      expression: >-
+        object.spec.containers
+        + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+    - name: images
+      expression: variables.containers.map(c, c.image)
+  validations:
+    - expression: >-
+        variables.images.all(img,
+          !img.split('@')[0].endsWith(':latest') &&
+          (img.contains('@sha256:') ||
+           img.split('@')[0].substring(img.split('@')[0].lastIndexOf('/') + 1).contains(':')))
+      message: "images must use an explicit tag other than :latest, or a digest"

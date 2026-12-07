@@ -1,0 +1,34 @@
+{
+  "apiVersion": "cli.kyverno.io/v1alpha1",
+  "kind": "Test",
+  "metadata": {
+    "name": "disallow-latest-tag"
+  },
+  "policies": [
+    "../../disallow-latest-tag.yaml"
+  ],
+  "resources": [
+    "resources.yaml"
+  ],
+  "results": [
+    {
+      "policy": "disallow-latest-tag",
+      "kind": "Pod",
+      "resources": [
+        "good-pod",
+        "digest-pod"
+      ],
+      "result": "pass"
+    },
+    {
+      "policy": "disallow-latest-tag",
+      "kind": "Pod",
+      "resources": [
+        "latest-pod",
+        "untagged-pod",
+        "latest-digest-pod"
+      ],
+      "result": "fail"
+    }
+  ]
+}

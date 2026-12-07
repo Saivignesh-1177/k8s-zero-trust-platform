@@ -1,0 +1,18 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: generate-default-deny-netpol
+policies:
+  - ../../generate-default-deny-netpol.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: generate-default-deny-netpol
+    kind: Namespace
+    resources: ["team-a"]
+    generatedResource: generated-netpol.yaml
+    result: pass
+  - policy: generate-default-deny-netpol
+    kind: Namespace
+    resources: ["kube-system"]
+    result: skip

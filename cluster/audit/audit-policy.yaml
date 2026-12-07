@@ -1,0 +1,67 @@
+# API server audit policy.
+# Rules are evaluated in order; the first match sets the level.
+# Goal: keep enough to investigate exec, credential access, RBAC changes and
+# anonymous access, while dropping the high-volume read noise from system
+# components. Secret and token bodies are never logged (Metadata only).
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+  - RequestReceived
+rules:
+  # 1. Health and version probes: pure noise.
+  - level: None
+    nonResourceURLs:
+      - /healthz*
+      - /livez*
+      - /readyz*
+      - /version
+      - /openapi*
+
+  # 2. Leader election and node heartbeats from system components.
+  - level: None
+    resources:
+      - group: coordination.k8s.io
+        resources: ["leases"]
+  - level: None
+    users: ["system:kube-proxy"]
+    verbs: ["watch"]
+  - level: None
+    userGroups: ["system:nodes"]
+    verbs: ["get", "list", "watch"]
+  - level: None
+    resources:
+      - group: ""
+        resources: ["events"]
+  - level: None
+    resources:
+      - group: "events.k8s.io"
+        resources: ["events"]
+
+  # 3. Credentials: who touched them, never what they contain.
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "serviceaccounts/token"]
+      - group: "authentication.k8s.io"
+        resources: ["tokenreviews"]
+
+  # 4. Interactive access to workloads.
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward", "pods/ephemeralcontainers"]
+
+  # 5. RBAC writes: log the request body so roleRef and subjects are visible.
+  - level: Request
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: "rbac.authorization.k8s.io"
+        resources: ["clusterroles", "clusterrolebindings", "roles", "rolebindings"]
+
+  # 6. Routine reads by system service accounts in kube-system: drop.
+  - level: None
+    userGroups: ["system:serviceaccounts:kube-system"]
+    verbs: ["get", "list", "watch"]
+
+  # 7. Everything else at Metadata (who, what, when, decision).
+  - level: Metadata
