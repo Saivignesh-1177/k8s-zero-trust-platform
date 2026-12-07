@@ -56,7 +56,7 @@ bash scripts/down.sh      # delete cluster and registry
 | Detector findings in the attack window | 12 across 5 rules | `results/detector-findings.md` |
 | Kyverno CLI policy tests | 42 passed, 0 failed | `bash scripts/test.sh` |
 | Detector unit tests | 32 passed | `bash scripts/test.sh` |
-| Offline quickstart, fresh clone | QS_TIMING | measured on Windows 11, Git Bash, Docker Desktop |
+| Offline quickstart, fresh clone | 40 s with the Kyverno CLI image pull, 12 s with it cached | clone + both commands, Windows 11, Git Bash, Docker Desktop. The pull depends on your connection; an earlier pull on the same machine took two minutes. |
 | Full lab run from nothing | about 5 min | run log, 07:06:00 to 07:11:10 |
 
 ## Why this exists
