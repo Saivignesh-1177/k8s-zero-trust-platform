@@ -1,0 +1,203 @@
+{
+  "window": "2026-12-07T07:10:29Z to 2026-12-07T07:11:04Z",
+  "stats": {
+    "lines": 3103,
+    "malformed": 0,
+    "events": 3017,
+    "in_window": 65
+  },
+  "findings": [
+    {
+      "rule": "EXEC_INTO_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:48.750731Z",
+      "user": "kubernetes-admin",
+      "verb": "get",
+      "resource": "pods/exec",
+      "namespace": "zt-app",
+      "name": "frontend-694f499fd5-vhsjv",
+      "decision": "allowed",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "exec: wget -q -T 4 -O- http://db:5432/",
+      "audit_id": "43833fe4-d8b2-4bf7-8599-8b56f1035a78"
+    },
+    {
+      "rule": "EXEC_INTO_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:49.804918Z",
+      "user": "kubernetes-admin",
+      "verb": "get",
+      "resource": "pods/exec",
+      "namespace": "zt-app",
+      "name": "api-66794f6567-bnmjb",
+      "decision": "allowed",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "exec: wget -q -T 4 -O- http://db:5432/",
+      "audit_id": "c6b74e27-b198-4254-ae12-fa52128cfe4b"
+    },
+    {
+      "rule": "EXEC_INTO_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:50.747285Z",
+      "user": "kubernetes-admin",
+      "verb": "get",
+      "resource": "pods/exec",
+      "namespace": "zt-app",
+      "name": "frontend-694f499fd5-vhsjv",
+      "decision": "allowed",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "exec: wget -q -T 4 -O- http://api:8080/",
+      "audit_id": "8ff62fae-376c-4bca-b379-b5ada5af27d6"
+    },
+    {
+      "rule": "EXEC_INTO_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:56.593695Z",
+      "user": "kubernetes-admin",
+      "verb": "get",
+      "resource": "pods/exec",
+      "namespace": "zt-app",
+      "name": "api-66794f6567-bnmjb",
+      "decision": "allowed",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "exec: wget -q -T 5 -O- http://1.1.1.1/",
+      "audit_id": "07926f3a-bd6f-498e-95e4-c5530af410e7"
+    },
+    {
+      "rule": "EXEC_INTO_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:57.996520Z",
+      "user": "kubernetes-admin",
+      "verb": "get",
+      "resource": "pods/exec",
+      "namespace": "zt-app",
+      "name": "api-66794f6567-bnmjb",
+      "decision": "allowed",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "exec: cat /var/run/secrets/kubernetes.io/serviceaccount/token",
+      "audit_id": "2fd8aa19-9a31-4629-9936-b703aacdcccd"
+    },
+    {
+      "rule": "EXEC_INTO_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:58.546948Z",
+      "user": "kubernetes-admin",
+      "verb": "get",
+      "resource": "pods/exec",
+      "namespace": "zt-app",
+      "name": "frontend-694f499fd5-vhsjv",
+      "decision": "allowed",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "exec: cat /var/run/secrets/kubernetes.io/serviceaccount/token",
+      "audit_id": "402aa218-c620-463c-873e-c8e98e7cba6e"
+    },
+    {
+      "rule": "SECRET_READ_UNEXPECTED",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:58.895711Z",
+      "user": "system:serviceaccount:zt-app:api",
+      "verb": "list",
+      "resource": "secrets",
+      "namespace": "zt-app",
+      "name": "",
+      "decision": "denied",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "service account outside allow list attempted list on secrets (denied)",
+      "audit_id": "f8ce2f50-9f1d-4ea9-8819-5106291f2a1c"
+    },
+    {
+      "rule": "TOKEN_USED_OFF_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:58.895711Z",
+      "user": "system:serviceaccount:zt-app:api",
+      "verb": "list",
+      "resource": "secrets",
+      "namespace": "zt-app",
+      "name": "",
+      "decision": "denied",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "token bound to pod api-66794f6567-bnmjb used from 172.18.0.1 (user agent: kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396)",
+      "audit_id": "f8ce2f50-9f1d-4ea9-8819-5106291f2a1c"
+    },
+    {
+      "rule": "RBAC_ESCALATION",
+      "severity": "critical",
+      "timestamp": "2026-12-07T07:10:59.279004Z",
+      "user": "system:serviceaccount:zt-app:api",
+      "verb": "create",
+      "resource": "clusterrolebindings",
+      "namespace": "",
+      "name": "",
+      "decision": "denied",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "create clusterrolebinding (denied)",
+      "audit_id": "c8ce3768-d2af-4d82-8f2d-5a6cd0b53696"
+    },
+    {
+      "rule": "TOKEN_USED_OFF_POD",
+      "severity": "high",
+      "timestamp": "2026-12-07T07:10:59.279004Z",
+      "user": "system:serviceaccount:zt-app:api",
+      "verb": "create",
+      "resource": "clusterrolebindings",
+      "namespace": "",
+      "name": "",
+      "decision": "denied",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "token bound to pod api-66794f6567-bnmjb used from 172.18.0.1 (user agent: kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396)",
+      "audit_id": "c8ce3768-d2af-4d82-8f2d-5a6cd0b53696"
+    },
+    {
+      "rule": "RBAC_ESCALATION",
+      "severity": "critical",
+      "timestamp": "2026-12-07T07:10:59.891213Z",
+      "user": "system:serviceaccount:zt-app:ci-deployer",
+      "verb": "create",
+      "resource": "rolebindings",
+      "namespace": "zt-app",
+      "name": "zt-pwn-ns",
+      "decision": "denied",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "API server refused a privilege escalation (bind/escalate check)",
+      "audit_id": "b90497be-fca7-4466-9ac8-d75a32ee5a21"
+    },
+    {
+      "rule": "ANONYMOUS_REQUEST",
+      "severity": "medium",
+      "timestamp": "2026-12-07T07:11:00.785785Z",
+      "user": "system:anonymous",
+      "verb": "list",
+      "resource": "secrets",
+      "namespace": "zt-app",
+      "name": "",
+      "decision": "denied",
+      "source_ips": [
+        "172.18.0.1"
+      ],
+      "detail": "unauthenticated list /api/v1/namespaces/zt-app/secrets",
+      "audit_id": "5498c247-afa5-4517-8e6b-67b2364ff9f2"
+    }
+  ]
+}

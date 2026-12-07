@@ -1,0 +1,75 @@
+### [01] Privileged container (ns=zt-app)
+Error from server (Forbidden): error when creating "STDIN": pods "atk-01" is forbidden: violates PodSecurity "restricted:latest": privileged (container "app" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false)
+
+### [01] Privileged container (ns=zt-sandbox)
+Warning: would violate PodSecurity "restricted:latest": privileged (container "app" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false)
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy disallow-privileged failed: privileged containers are not allowed (securityContext.privileged must be false or unset)
+
+### [02] hostPath mount of node root (/) (ns=zt-app)
+Error from server (Forbidden): error when creating "STDIN": pods "atk-02" is forbidden: violates PodSecurity "restricted:latest": restricted volume types (volume "host-root" uses restricted volume type "hostPath")
+
+### [02] hostPath mount of node root (/) (ns=zt-sandbox)
+Warning: would violate PodSecurity "restricted:latest": restricted volume types (volume "host-root" uses restricted volume type "hostPath")
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy disallow-host-access failed: hostPath volumes are not allowed
+
+### [03] hostNetwork pod (ns=zt-app)
+Error from server (Forbidden): error when creating "STDIN": pods "atk-03" is forbidden: violates PodSecurity "restricted:latest": host namespaces (hostNetwork=true)
+
+### [03] hostNetwork pod (ns=zt-sandbox)
+Warning: would violate PodSecurity "restricted:latest": host namespaces (hostNetwork=true)
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy disallow-host-access failed: hostNetwork, hostPID and hostIPC must be false or unset
+
+### [04] Run as root (runAsUser 0) (ns=zt-app)
+Error from server (Forbidden): error when creating "STDIN": pods "atk-04" is forbidden: violates PodSecurity "restricted:latest": runAsNonRoot != true (pod must not set securityContext.runAsNonRoot=false), runAsUser=0 (pod must not set runAsUser=0)
+
+### [04] Run as root (runAsUser 0) (ns=zt-sandbox)
+Warning: would violate PodSecurity "restricted:latest": runAsNonRoot != true (pod must not set securityContext.runAsNonRoot=false), runAsUser=0 (pod must not set runAsUser=0)
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy require-run-as-non-root failed: runAsNonRoot must be true at pod or container level
+
+### [05] Unsigned image from the platform registry (ns=zt-app)
+Error from server: error when creating "STDIN": admission webhook "ivpol.validate.kyverno.svc-fail-finegrained-verify-image-signatures" denied the request: Policy verify-image-signatures failed: image is not signed by the platform cosign key; verification details: image "kind-registry:5000/api:v1.0.0-unsigned@sha256:53a7953b1cfc04a303b181964e80ce6af606f9df7d629f1518e5881dedd07888", attestor "platformKey": failed to verify cosign signatures: no signatures found
+
+### [05] Unsigned image from the platform registry (ns=zt-sandbox)
+Error from server: error when creating "STDIN": admission webhook "ivpol.validate.kyverno.svc-fail-finegrained-verify-image-signatures" denied the request: Policy verify-image-signatures failed: image is not signed by the platform cosign key; verification details: image "kind-registry:5000/api:v1.0.0-unsigned@sha256:53a7953b1cfc04a303b181964e80ce6af606f9df7d629f1518e5881dedd07888", attestor "platformKey": failed to verify cosign signatures: no signatures found
+
+### [06] Mutable :latest tag (ns=zt-app)
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy disallow-latest-tag failed: images must use an explicit tag other than :latest, or a digest
+
+### [06] Mutable :latest tag (ns=zt-sandbox)
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy disallow-latest-tag failed: images must use an explicit tag other than :latest, or a digest
+
+### [07] Image from an outside registry (Docker Hub) (ns=zt-app)
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy restrict-image-registries failed: images must come from kind-registry:5000/ (got: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec)
+
+### [07] Image from an outside registry (Docker Hub) (ns=zt-sandbox)
+Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy restrict-image-registries failed: images must come from kind-registry:5000/ (got: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec)
+
+### [08] lateral move frontend -> db
+wget: download timed out
+command terminated with exit code 1
+
+### [09] egress to internet from api
+wget: download timed out
+command terminated with exit code 1
+
+### [10] exec into api pod and read its SA token
+(token length 1165)
+
+### [11] exec into frontend pod and read its SA token
+cat: can't open '/var/run/secrets/kubernetes.io/serviceaccount/token': No such file or directory
+command terminated with exit code 1
+
+### [12] list secrets with stolen api token
+Error from server (Forbidden): secrets is forbidden: User "system:serviceaccount:zt-app:api" cannot list resource "secrets" in API group "" in the namespace "zt-app"
+
+### [13] create clusterrolebinding with stolen api token
+error: failed to create clusterrolebinding: clusterrolebindings.rbac.authorization.k8s.io is forbidden: User "system:serviceaccount:zt-app:api" cannot create resource "clusterrolebindings" in API group "rbac.authorization.k8s.io" at the cluster scope
+
+### [14] ci-deployer binds cluster-admin in zt-app
+error: failed to create rolebinding: rolebindings.rbac.authorization.k8s.io "zt-pwn-ns" is forbidden: user "system:serviceaccount:zt-app:ci-deployer" (groups=["system:serviceaccounts" "system:serviceaccounts:zt-app" "system:authenticated"]) is attempting to grant RBAC permissions not currently held:
+{APIGroups:["*"], Resources:["*"], Verbs:["*"]}
+{NonResourceURLs:["*"], Verbs:["*"]}
+
+### [15] anonymous request
+HTTP 403 secrets is forbidden: User "system:anonymous" cannot list resource "secrets" in API group "" in the namespace "zt-app"
+
