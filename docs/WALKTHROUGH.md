@@ -59,7 +59,7 @@ All policies use the CEL-based `policies.kyverno.io/v1` types. Kyverno 1.20 mark
 | File | What it does |
 |---|---|
 | `detector/audit_detector.py` | Stdlib-only detector with five rules. Deduplicates by `auditID` (exec produces two stages per request). Counts and skips malformed lines. |
-| `detector/test_audit_detector.py` | 32 unit tests, including a fixture of real events from the lab (IDs redacted). |
+| `detector/test_audit_detector.py` | 34 unit tests, including a fixture of real events from the lab (IDs redacted). |
 
 ## 2. Six hard questions
 
