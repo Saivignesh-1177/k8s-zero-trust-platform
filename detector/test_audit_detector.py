@@ -199,6 +199,15 @@ class TokenOffPodRule(unittest.TestCase):
     def test_token_from_pod_network_not_flagged(self):
         self.assertEqual(run([self.sa_event(["10.244.0.7"])])[0], [])
 
+    def test_forged_forwarded_for_does_not_hide_a_replay(self):
+        # sourceIPs lists X-Forwarded-For entries first and the connection's remote address last.
+        # A caller outside the cluster can put a pod address in the header.
+        findings, _ = run([self.sa_event(["10.244.0.7", "172.18.0.1"])])
+        self.assertEqual(rules(findings), ["TOKEN_USED_OFF_POD"])
+
+    def test_pod_connection_with_other_forwarded_addresses_not_flagged(self):
+        self.assertEqual(run([self.sa_event(["203.0.113.9", "10.244.0.7"])])[0], [])
+
     def test_unbound_token_not_flagged(self):
         e = ev(user={"username": "system:serviceaccount:zt-app:api"}, sourceIPs=["172.18.0.1"])
         self.assertEqual(run([e])[0], [])

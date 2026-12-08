@@ -268,7 +268,9 @@ def rule_token_off_pod(event: dict, cfg: dict) -> Finding | None:
         return None
     networks = [ipaddress.ip_network(c) for c in cfg["pod_cidrs"]]
     ips = event.get("sourceIPs") or []
-    if not ips or any(_in_networks(ip, networks) for ip in ips):
+    # The API server lists X-Forwarded-For and X-Real-Ip values first and the remote address of the
+    # connection last. Only the last entry is not set by the caller, so that is the one checked.
+    if not ips or _in_networks(ips[-1], networks):
         return None
     return _base(event, "TOKEN_USED_OFF_POD", "high",
                  f"token bound to pod {pod} used from {', '.join(ips)} "
