@@ -17,7 +17,7 @@
 
 ### Offline (about a minute, no cluster)
 
-Runs the same checks as CI: 32 detector unit tests, 42 Kyverno CLI policy tests, and a replay of real audit events captured from the lab. Needs Python 3, bash (Git Bash on Windows works) and either the Kyverno CLI or Docker.
+Runs the same checks as CI: 34 detector unit tests, 42 Kyverno CLI policy tests, and a replay of real audit events captured from the lab. Needs Python 3, bash (Git Bash on Windows works) and either the Kyverno CLI or Docker.
 
 ```bash
 git clone https://github.com/Saivignesh-1177/k8s-zero-trust-platform
@@ -103,7 +103,7 @@ The architecture in more detail, with the request path and trust boundaries: [do
 | Network | Generated `default-deny-all` (ingress and egress) + explicit allows frontend -> api -> db + DNS | Deny-by-default means a forgotten policy fails closed | L3/L4 only; no L7 or mTLS |
 | Identity | One ServiceAccount per tier, `automountServiceAccountToken: false` except `api`, which may `get` one named ConfigMap; `ci-deployer` can manage RoleBindings but holds nothing worth granting | A token that is not mounted cannot be stolen; a token that is mounted should be worth nothing | The api token still exists in the pod and works from outside the cluster until it expires (shown in attacks 10, 12, 13) |
 | Supply chain | Images built locally, pushed to `registry:2`, signed with cosign (local key pair), SBOM per image with syft, Kyverno verifies the signature and rewrites the tag to the verified digest | Signing at build time and verifying at admission means the registry is not trusted on its own | Key-based signing with the transparency log turned off (offline lab); see Limitations |
-| Detection | `detector/audit_detector.py`, stdlib only, 5 rules, 32 unit tests | I chose to detect exec rather than block it, because operators need exec during incidents and a hard block gets bypassed with a break-glass role nobody audits | Batch over a file, not streaming |
+| Detection | `detector/audit_detector.py`, stdlib only, 5 rules, 34 unit tests | I chose to detect exec rather than block it, because operators need exec during incidents and a hard block gets bypassed with a break-glass role nobody audits | Batch over a file, not streaming |
 
 ## Attacks and results
 
@@ -321,7 +321,7 @@ bash scripts/test.sh      # offline: detector unit tests + kyverno test (CLI or 
 ## Tests and CI
 
 - `kyverno test policies/tests`: one test folder per policy. Bad cases are written to fail on exactly one control each. I also ran the suite with every expected `fail` flipped to `pass`, and all 25 bad cases then failed, so the tests really evaluate the policies.
-- `python -m unittest discover -s detector`: 32 tests, including a fixture of real audit events captured from the lab during `attack.sh` (credential IDs and UIDs redacted).
+- `python -m unittest discover -s detector`: 34 tests (the recorded run above shows 32; two were added later for forged forwarding headers), including a fixture of real audit events captured from the lab during `attack.sh` (credential IDs and UIDs redacted).
 - `.github/workflows/ci.yml` runs both on every push, plus `bash -n` on the scripts. Permissions are `contents: read`, checkout is pinned to a commit SHA, and the Kyverno CLI is checked against the release's `checksums.txt` and a hash pinned in the workflow.
 - CI also reruns `tools/render_attack_matrix.py` and fails if `docs/img/attack-matrix*.svg` no longer match `results/attack-results.md`, so the pictures at the top cannot drift from the recorded run.
 - I left the kind end-to-end run as a local step. Running it in CI would mean pulling kind and the node image and holding a cluster for five minutes per push. The offline tests catch policy and detector regressions; the e2e run proves the wiring.
@@ -343,6 +343,7 @@ Both are standard library only. `render_demo.py` executes every command in the s
 - **The signature policy is only proven end to end.** The Kyverno CLI cannot reach the lab registry, so its offline test only shows that out-of-scope images pass and platform images go to verification (and error without a registry). Signed vs unsigned is shown by attack 5 and by the deployment itself.
 - **Exec is detected, not prevented**, and the detector is a batch job over a file, not a streaming pipeline with alerting. Its rules are written for this cluster's audit policy; a managed control plane's policy may log different fields.
 - **The api token still works off-cluster.** A token exfiltrated through exec (attack 10) was usable from my laptop until it expired. RBAC limited it to one ConfigMap, and the detector flagged the replay, but nothing blocked it. Shorter token lifetimes and network restrictions on the API endpoint would reduce this.
+- **`TOKEN_USED_OFF_POD` trusts one field.** It checks the last entry of `sourceIPs`, which is the remote address of the connection; earlier entries come from `X-Forwarded-For` and can be forged. If a proxy or load balancer sits in front of the API server, the last entry is the proxy's address, every pod request looks off-pod, and the rule has to be adapted to that topology.
 - **Positive controls are few.** They cover the allowed network paths, internet reachability from the node and an allowed RoleBinding, not every policy.
 - The demo "db" is busybox httpd listening on 5432, not a database.
 

@@ -9,7 +9,7 @@ By taking part you agree to follow the [Contributor Covenant 2.1](https://www.co
 Offline work (policies, detector, docs) needs Python 3, bash (Git Bash on Windows works) and either the Kyverno CLI v1.20 or Docker.
 
 ```bash
-bash scripts/test.sh     # 32 detector unit tests + 42 kyverno policy tests
+bash scripts/test.sh     # 34 detector unit tests + 42 kyverno policy tests
 ```
 
 Changes that touch the live lab (scripts, manifests, attacks) also need Docker, kind, kubectl and cosign. Run the full lab before opening the pull request:
