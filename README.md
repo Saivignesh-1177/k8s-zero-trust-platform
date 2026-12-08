@@ -1,10 +1,10 @@
-# k8s-zero-trust-platform
+<p align="center">
+  <img src="docs/header.png" width="100%" alt="k8s-zero-trust-platform: A kind cluster where pods get no trust by default, proven by 15 scripted attacks. 14 / 15 attacks blocked; 1 / 1 allowed attack detected; 42 + 32 policy + detector tests">
+</p>
 
-[![ci](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/k8s-zero-trust-platform)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/k8s-zero-trust-platform)](LICENSE)
+**A kind cluster where pods get no trust by default: Pod Security, Kyverno CEL admission, cosign-signed images, default-deny networking, least-privilege RBAC and an audit-log detector.** A script runs 15 real attacks against it: 14 blocked, 1 allowed on purpose and detected.
 
-**A kind cluster where pods get no trust by default, plus a script that runs 15 real attacks against it and records which control stopped each one.**
-
-Admission (Pod Security + Kyverno CEL policies), cosign-signed images, default-deny networking, least-privilege RBAC and an audit-log detector, each proven by an attack instead of claimed. Last full run: 14 blocked, 1 allowed on purpose and detected.
+[![CI](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/k8s-zero-trust-platform)](https://github.com/Saivignesh-1177/k8s-zero-trust-platform/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/k8s-zero-trust-platform)](LICENSE)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/img/attack-matrix-narrow.svg">
@@ -68,6 +68,7 @@ I wanted a platform where each of those steps fails, where the failure is shown 
 ## Architecture
 
 ```mermaid
+%%{init: {'theme':'neutral'}}%%
 flowchart LR
   dev[Engineer / CI] -->|docker build + push| reg[(registry:2<br/>kind-registry:5000)]
   dev -->|cosign sign, key-based| reg
